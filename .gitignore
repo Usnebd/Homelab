@@ -1,0 +1,12 @@
+.env
+infra/arcane/
+infra/glance/config/
+media/jellyfin/config
+media/paperless/export
+photos/immich/model-cache
+photos/immich/postgres-data
+security/vaultwarden/data
+network/pihole/data/
+network/traefik/certs/
+network/traefik/dynamic/
+

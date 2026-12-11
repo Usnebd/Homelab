@@ -1,0 +1,107 @@
+services:
+  docker-proxy:
+    image: wollomatic/socket-proxy:1.14.0
+    container_name: docker-proxy
+    user: '0:0'
+    command:
+      - '-listenip=0.0.0.0'
+      - '-allowfrom=arcane,arcane-upgrader,dozzle'
+      - '-allowhealthcheck'
+      - '-loglevel=INFO'
+    
+      # ---------- GET ----------
+      - '-allowGET=(/v[\d.]+)?/_ping'
+      - '-allowGET=(/v[\d.]+)?/version'
+      - '-allowGET=(/v[\d.]+)?/info'
+      - '-allowGET=(/v[\d.]+)?/events'
+      - '-allowGET=(/v[\d.]+)?/system/df'
+      - '-allowGET=(/v[\d.]+)?/containers/json'
+      - '-allowGET=(/v[\d.]+)?/containers/[^/]+/(json|logs|stats|top)'
+      - '-allowGET=(/v[\d.]+)?/images/json'
+      - '-allowGET=(/v[\d.]+)?/images/.+/(json|history)'
+      - '-allowGET=(/v[\d.]+)?/networks'
+      - '-allowGET=(/v[\d.]+)?/networks/[^/]+'
+      - '-allowGET=(/v[\d.]+)?/volumes'
+      - '-allowGET=(/v[\d.]+)?/volumes/[^/]+'
+      - '-allowGET=(/v[\d.]+)?/distribution/.+/json'
+      - '-allowGET=(/v[\d.]+)?/exec/[^/]+/json'
+    
+      # ---------- HEAD ----------
+      - '-allowHEAD=(/v[\d.]+)?/_ping'
+      - '-allowHEAD=(/v[\d.]+)?/version'
+    
+      # ---------- POST ----------
+      - '-allowPOST=(/v[\d.]+)?/containers/create'
+      - '-allowPOST=(/v[\d.]+)?/containers/prune'
+      - '-allowPOST=(/v[\d.]+)?/containers/[^/]+/(start|stop|restart|kill|pause|unpause|rename|update|wait|resize|attach|exec)'
+      - '-allowPOST=(/v[\d.]+)?/exec/[^/]+/(start|resize)'
+      - '-allowPOST=(/v[\d.]+)?/images/create'
+      - '-allowPOST=(/v[\d.]+)?/images/prune'
+      - '-allowPOST=(/v[\d.]+)?/images/.+/tag'
+      - '-allowPOST=(/v[\d.]+)?/networks/create'
+      - '-allowPOST=(/v[\d.]+)?/networks/prune'
+      - '-allowPOST=(/v[\d.]+)?/networks/[^/]+/(connect|disconnect)'
+      - '-allowPOST=(/v[\d.]+)?/volumes/create'
+      - '-allowPOST=(/v[\d.]+)?/volumes/prune'
+      - '-allowPOST=(/v[\d.]+)?/auth'
+      - '-allowPOST=(/v[\d.]+)?/commit'
+      - '-allowPOST=(/v[\d.]+)?/build'
+      - '-allowPOST=(/v[\d.]+)?/session'
+      - '-allowPOST=(/v[\d.]+)?/grpc'
+    
+      # ---------- DELETE ----------
+      - '-allowDELETE=(/v[\d.]+)?/containers/[^/]+'
+      - '-allowDELETE=(/v[\d.]+)?/images/.+'
+      - '-allowDELETE=(/v[\d.]+)?/networks/[^/]+'
+      - '-allowDELETE=(/v[\d.]+)?/volumes/[^/]+'
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ['CMD', './healthcheck']
+      interval: 2s
+      timeout: 5s
+      retries: 15
+    networks: [socket-proxy]
+    restart: unless-stopped
+
+  docker-proxy-ro:
+      image: wollomatic/socket-proxy:1.14.0
+      container_name: docker-proxy-ro
+      user: '0:0'
+      read_only: true
+      security_opt:
+        - no-new-privileges:true
+      volumes:
+        - /var/run/docker.sock:/var/run/docker.sock:ro
+      command:
+        - '-listenip=0.0.0.0'
+        - '-allowfrom=traefik,glance'
+        - '-allowhealthcheck'
+        - '-allowGET=(/v[\d.]+)?/_ping'
+        - '-allowGET=(/v[\d.]+)?/version'
+        - '-allowGET=(/v[\d.]+)?/info'
+        - '-allowGET=(/v[\d.]+)?/events'
+        - '-allowGET=(/v[\d.]+)?/containers(/.*)?'
+        - '-allowHEAD=(/v[\d.]+)?/_ping'
+        - '-allowGET=/v1\..{1,2}/(containers|events|version|info|system/df).*'
+      healthcheck:
+        test: ['CMD', './healthcheck']
+        interval: 2s
+        timeout: 5s
+        retries: 15
+      networks:
+        - socket-proxy-ro
+      restart: always
+
+networks:
+  socket-proxy:
+    name: socket-proxy
+    external: true
+  socket-proxy-ro:
+    name: socket-proxy-ro
+    external: true

@@ -1,0 +1,60 @@
+services:
+  dozzle:
+    container_name: dozzle
+    image: amir20/dozzle:latest
+    volumes:
+      - dozzle_data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges
+    depends_on:
+      - docker-proxy
+      - traefik
+    environment:
+      - DOCKER_HOST=tcp://docker-proxy:2375
+      # Uncomment to enable container actions (stop, start, restart). See https://dozzle.dev/guide/actions
+      - DOZZLE_ENABLE_ACTIONS=true
+      #
+      # Uncomment to allow access to container shells. See https://dozzle.dev/guide/shell
+      - DOZZLE_ENABLE_SHELL=true
+      #
+      # Uncomment to enable authentication. See https://dozzle.dev/guide/authentication
+      # - DOZZLE_AUTH_PROVIDER=simple
+      #
+      # Label this Dozzle instance (shown in the header and multi-host menu). See https://dozzle.dev/guide/hostname
+      # - DOZZLE_HOSTNAME=my-server
+      #
+      # Connect to one or more remote agents to monitor other Docker hosts. See https://dozzle.dev/guide/agent
+      # - DOZZLE_REMOTE_AGENT=192.168.1.10:7007,192.168.1.11:7007
+      #
+      # Only show containers matching a filter. See https://dozzle.dev/guide/filters
+      # - DOZZLE_FILTER=label=com.example.app
+    labels:
+      # Glance
+      - glance.name=Dozzle
+      - glance.icon=di:dozzle
+      - glance.url=https://dozzle.lab.home
+      # Traefik
+      - traefik.enable=true
+      - traefik.http.routers.dozzle.rule=Host(`dozzle.lab.home`)
+      - traefik.http.routers.dozzle.entrypoints=websecure
+      - traefik.http.services.dozzle.loadbalancer.server.port=8080
+      # - traefik.http.routers.dozzle.tls.certresolver=le
+    networks:
+      - socket-proxy
+      - traefik
+    restart: always
+
+volumes:
+  dozzle_data:
+
+networks:
+  traefik:
+    external: true
+  socket-proxy:
+    name: socket-proxy
+    external: true

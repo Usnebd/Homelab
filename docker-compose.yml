@@ -1,0 +1,12 @@
+include:
+  - infra/socket-proxy/compose.yml
+  - infra/dozzle/compose.yml
+  - infra/glance/compose.yml
+  - infra/transmission/compose.yml
+  - security/vaultwarden/compose.yml
+  - media/jellyfin/compose.yml
+  - media/paperless/compose.yml
+  - photos/immich/compose.yml
+  - network/pihole/compose.yml
+  - network/traefik/compose.yml
+  - network/noip-duc/compose.yml

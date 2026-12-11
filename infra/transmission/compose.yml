@@ -1,0 +1,32 @@
+services:
+  transmission:
+    image: lscr.io/linuxserver/transmission:latest
+    container_name: transmission
+    environment:
+      - PUID=1000
+      - PGID=1000
+    volumes:
+      - transmission-data:/config
+      - /home/usnebd/Downloads/torrent:/downloads
+    labels:
+      # Glance
+      - glance.name=Transmission
+      - glance.icon=di:transmission
+      - glance.url=https://transmission.lab.home
+      # Traefik
+      - traefik.enable=true
+      - traefik.http.routers.transmission.rule=Host(`transmission.lab.home`)
+      - traefik.http.routers.transmission.entrypoints=websecure
+      - traefik.http.services.transmission.loadbalancer.server.port=9091
+    depends_on:
+      - traefik
+    networks:
+      - traefik
+    restart: unless-stopped
+
+volumes:
+  transmission-data:
+
+networks:
+  traefik:
+    external: true

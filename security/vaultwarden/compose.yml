@@ -1,0 +1,32 @@
+services:
+  # Password vault Bitwarden-compatible server 
+  vaultwarden:
+    container_name: vaultwarden
+    image: vaultwarden/server:latest-alpine
+    user: 1000:1000
+    healthcheck:
+      disable: false
+    volumes:
+      - ./data:/data/
+    networks: [traefik]
+    depends_on:
+        - traefik
+    labels:
+      # Glance
+      - glance.name=Vaultwarden
+      - glance.icon=di:vaultwarden
+      - glance.url=https://vaultwarden.lab.home
+      # Traefik
+      - traefik.enable=true
+      - traefik.http.routers.vaultwarden.rule=Host(`vaultwarden.lab.home`)
+      - traefik.http.routers.vaultwarden.entrypoints=websecure
+      - traefik.http.services.vaultwarden.loadbalancer.server.port=80
+      # - traefik.http.routers.vaultwarden.tls.certresolver=le
+    restart: unless-stopped
+
+volumes:
+  data:
+
+networks:
+  traefik:
+    external: true

@@ -1,0 +1,47 @@
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:latest
+    container_name: jellyfin
+    user: 1000:1000
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    environment:
+      - NVIDIA_DRIVER_CAPABILITIES=compute,video,utility
+    depends_on:
+      - traefik
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges
+    volumes:
+      - ./config:/config
+      - cache:/cache
+      - ${JELLYFIN_PATH}:/media:ro
+    networks: [traefik]
+    labels:
+      # Glance
+      - glance.name=Jellyfin
+      - glance.icon=di:jellyfin
+      - glance.url=https://jellyfin.lab.home
+      # Traefik
+      - traefik.enable=true
+      - traefik.http.routers.jellyfin.rule=Host(`jellyfin.lab.home`)
+      - traefik.http.routers.jellyfin.entrypoints=websecure
+      - traefik.http.services.jellyfin.loadbalancer.server.port=8096
+      # - traefik.http.routers.jellyfin.tls.certresolver=le
+    restart: unless-stopped
+
+volumes:
+  cache:
+
+networks:
+  traefik:
+    external: true

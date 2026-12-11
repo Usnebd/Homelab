@@ -1,0 +1,38 @@
+services:
+  glance:
+    container_name: glance
+    image: glanceapp/glance:latest
+    user: "1000:1000"
+    volumes:
+      - ./config:/app/config
+    environment:
+      - DOCKER_HOST=tcp://docker-proxy-ro:2375
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges
+    labels:
+      # Glance
+      - glance.name=Glance
+      - glance.icon=di:glance
+      - glance.url=https://glance.lab.home
+      # Traefik
+      - traefik.enable=true
+      - traefik.http.routers.glance.rule=Host(`glance.lab.home`)
+      - traefik.http.routers.glance.entrypoints=websecure
+      - traefik.http.services.glance.loadbalancer.server.port=8080
+      # - traefik.http.routers.glance.tls.certresolver=le
+    depends_on:
+      - traefik
+      - docker-proxy-ro
+    networks:
+      - traefik
+      - socket-proxy-ro
+    restart: always
+
+networks:
+  traefik:
+    external: true
+  socket-proxy-ro:
+    external: true

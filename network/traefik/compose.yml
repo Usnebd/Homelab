@@ -1,0 +1,74 @@
+services:
+  traefik:
+    image: traefik:latest
+    container_name: traefik
+    user: "1000:1000"
+    command:
+      - --api.dashboard=true
+      # Log
+      - --log.level=INFO
+      - --accesslog=true
+      # provider
+      - --providers.docker=true
+      - --providers.docker.endpoint=tcp://docker-proxy-ro:2375
+      - --providers.docker.exposedbydefault=false
+      - --providers.docker.network=traefik
+      - --providers.file.directory=/etc/traefik/dynamic
+      - --providers.file.filename=/tls.yml
+      - --providers.file.watch=true
+      # Entrypoint
+      - --entrypoints.web.address=:8000
+      - --entrypoints.websecure.address=:8443
+      # Redirect globale HTTP -> HTTPS
+      - --entrypoints.web.http.redirections.entryPoint.to=:443
+      - --entrypoints.web.http.redirections.entryPoint.scheme=https
+      - --entryPoints.web.http.aliasHeadersStrategy=delete
+      # HTTPS
+      - --entrypoints.websecure.http3
+      - --entrypoints.websecure.http.tls=true
+      - --entryPoints.websecure.http.aliasHeadersStrategy=delete
+      - --entrypoints.websecure.transport.respondingTimeouts.readTimeout=0s
+    ports:
+      - "80:8000"
+      - "443:8443"
+    read_only: true
+    tmpfs:
+      - /tmp
+    volumes:
+      - ./dynamic:/etc/traefik/dynamic:ro
+      - ./certs:/certs
+    environment:
+      - DOCKER_HOST=tcp://docker-proxy-ro:2375
+    labels:
+      # Glance
+      - glance.name=Traefik
+      - glance.icon=di:traefik
+      - glance.url=https://traefik.lab.home
+      # Traefik Labels
+      - traefik.enable=true
+      - traefik.http.routers.dashboard.rule=Host(`traefik.lab.home`)
+      - traefik.http.routers.dashboard.entrypoints=websecure
+      - traefik.http.routers.dashboard.service=api@internal
+    networks:
+      - traefik
+      - socket-proxy-ro
+    depends_on:
+      docker-proxy-ro:
+        condition: service_healthy
+      pihole:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    restart: always
+
+volumes:
+  dynamic:
+
+networks:
+  traefik:
+    external: true
+  socket-proxy-ro:
+    name: socket-proxy-ro
+    external: true
