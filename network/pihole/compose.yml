@@ -25,8 +25,7 @@ services:
       # If using Docker's default `bridge` network setting the dns listening mode should be set to 'ALL'
       FTLCONF_dns_listeningMode: 'ALL'
     # Volumes store your data between container upgrades
-      FTLCONF_dns_hosts: |-
-        192.168.1.40 usnebd.lab.home
+      FTLCONF_dns_hosts: $FTLCONF_dns_hosts
     healthcheck:
       disable: false
     networks: 
