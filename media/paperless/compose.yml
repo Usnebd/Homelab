@@ -1,6 +1,6 @@
 services:
   broker:
-    image: docker.io/valkey/valkey:9-alpine3.24
+    image: docker.io/valkey/valkey:latest
     container_name: paperless-valkey
     networks:
       - paperless
@@ -9,7 +9,7 @@ services:
     restart: unless-stopped
 
   db:
-    image: docker.io/library/postgres:latest
+    image: postgres:19-alpine
     container_name: paperless-postgres
     volumes:
       - pgdata:/var/lib/postgresql

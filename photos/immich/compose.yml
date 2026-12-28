@@ -2,7 +2,7 @@ name: immich
 services:
   immich:
     container_name: immich
-    image: ghcr.io/immich-app/immich-server:v3
+    image: ghcr.io/immich-app/immich-server:v4
     user: 1000:1000
     security_opt:
       - no-new-privileges:true
@@ -54,7 +54,7 @@ services:
 
   immich-machine-learning:
     container_name: immich_machine_learning
-    image: ghcr.io/immich-app/immich-machine-learning:v3-cuda
+    image: ghcr.io/immich-app/immich-machine-learning:v4-cuda
     user: 1000:1000
     security_opt:
       - no-new-privileges:true
@@ -94,7 +94,7 @@ services:
 
   immich_postgres:
     container_name: immich_postgres
-    image: ghcr.io/immich-app/postgres:18-vectorchord1.1.1
+    image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0
     user: 1000:1000
     security_opt:
       - no-new-privileges:true
